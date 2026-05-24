@@ -1,0 +1,51 @@
+﻿@model BeautyJobSite.Models.MasterCertificate
+@{
+    ViewData["Title"] = "Додати сертифікат";
+}
+
+<h1 class="text-white mb-4">📜 Додати сертифікат</h1>
+
+<div class="card login-card">
+    <div class="card-body">
+        <form asp-action="AddCertificate" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label text-white">Назва сертифіката *</label>
+                <input asp-for="Title" class="form-control" placeholder="Наприклад: Курс перукарського мистецтва" required />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Issuer" class="form-label text-white">Видавник / Організація</label>
+                <input asp-for="Issuer" class="form-control" placeholder="Наприклад: Beauty Academy Kyiv" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IssueDate" class="form-label text-white">Дата отримання</label>
+                <input asp-for="IssueDate" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label text-white">Опис (необов'язково)</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Короткий опис досягнення"></textarea>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="CertificateFile" class="form-label text-white">Файл сертифіката *</label>
+                <input asp-for="CertificateFile" class="form-control" type="file" accept=".jpg,.jpeg,.png,.gif,.pdf" required />
+                <div class="form-text text-white-50">Допустимі формати: JPG, PNG, GIF, PDF. Макс. розмір: 20 МБ.</div>
+                <span asp-validation-for="CertificateFile" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">💾 Зберегти сертифікат</button>
+                <a asp-action="Dashboard" class="btn btn-outline-light">✕ Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

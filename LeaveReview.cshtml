@@ -1,0 +1,54 @@
+﻿@model BeautyJobSite.Models.Review
+@{
+    bool isEditing = Model.Id > 0;
+    ViewData["Title"] = isEditing ? "Редагувати відгук" : "Залишити відгук";
+}
+
+<div class="container mt-4">
+    <h2 class="text-white">
+        @(isEditing ? "Редагувати ваш відгук" : "Як все пройшло?")
+    </h2>
+
+    <p class="text-white">
+        @if (Model.Booking?.MasterService?.Service != null)
+        {
+            <text>Відгук про послугу: <strong class="text-warning">@Model.Booking.MasterService.Service.Name</strong></text>
+        }
+        else
+        {
+            <text>Відгук про завершений запис</text>
+        }
+    </p>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="LeaveReview" method="post">
+                <input type="hidden" asp-for="BookingId" />
+                <input type="hidden" asp-for="Id" /> 
+
+                <div class="mb-3">
+                    <label class="form-label text-white fw-bold">Оцінка</label>
+                    <select asp-for="Rating" class="form-select">
+                        <option value="5" selected="@(Model.Rating == 5)">⭐⭐⭐⭐⭐ (Відмінно)</option>
+                        <option value="4" selected="@(Model.Rating == 4)">⭐⭐⭐⭐ (Добре)</option>
+                        <option value="3" selected="@(Model.Rating == 3)">⭐⭐⭐ (Нормально)</option>
+                        <option value="2" selected="@(Model.Rating == 2)">⭐⭐ (Погано)</option>
+                        <option value="1" selected="@(Model.Rating == 1)">⭐ (Жахливо)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Comment" class="form-label text-white fw-bold">Ваш коментар</label>
+                    <textarea asp-for="Comment" class="form-control" rows="4"
+                              placeholder="Розкажіть, що вам сподобалось...">@Model.Comment</textarea>
+                    <span asp-validation-for="Comment" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    @(isEditing ? "Оновити відгук" : "Надіслати відгук")
+                </button>
+                <a asp-action="MyBookings" class="btn btn-link text-white">Скасувати</a>
+            </form>
+        </div>
+    </div>
+</div>

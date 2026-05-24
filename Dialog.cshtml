@@ -1,0 +1,96 @@
+﻿@model IEnumerable<BeautyJobSite.Models.ChatMessage>
+@{
+    ViewData["Title"] = "Чат з " + ViewBag.OtherUser.FullName;
+    var currentUserId = ViewBag.CurrentUserId as string;
+    var otherUser = ViewBag.OtherUser as BeautyJobSite.Models.ApplicationUser;
+}
+
+<div class="container mt-4">
+    <h3 class="text-white">Листування з: @otherUser.FullName</h3>
+
+    <div id="chat-container" class="p-3 mb-3" style="border: 1px solid #ddd; border-radius: 8px; height: 500px; overflow-y: auto; background-color: #fafafa;">
+        @foreach (var msg in Model)
+        {
+            var isMine = msg.SenderId == currentUserId;
+            <div style="text-align: @(isMine ? "right" : "left"); margin-bottom: 10px;">
+                <span style="background-color: @(isMine ? "#d1e7dd" : "#f8d7da"); padding: 8px 12px; border-radius: 12px; display: inline-block; max-width: 70%; text-align: left;">
+                    @msg.Content
+                </span>
+                <div style="font-size: 0.75em; color: gray; margin-top: 4px;">@msg.Timestamp.ToLocalTime().ToString("HH:mm")</div>
+            </div>
+        }
+    </div>
+
+    <div class="input-group">
+        <input type="hidden" id="receiverId" value="@otherUser.Id" />
+        <input type="text" id="messageInput" class="form-control" placeholder="Напишіть повідомлення..." autocomplete="off" />
+        <button id="sendButton" class="btn btn-primary">Відправити</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+    <script>
+        const receiverId = document.getElementById("receiverId").value;
+        const currentUserId = "@currentUserId";
+        const chatContainer = document.getElementById("chat-container");
+        
+        // Підключаємося до нашого хабу
+        const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+        // Що робити, коли отримуємо нове повідомлення
+        connection.on("ReceiveMessage", function (senderId, message) {
+        // Фільтруємо, щоб показувати тільки повідомлення з поточного діалогу
+        if (senderId === receiverId || senderId === currentUserId) {
+        const isMine = senderId === currentUserId;
+        const alignment = isMine ? "right" : "left";
+        const bgColor = isMine ? "#d1e7dd" : "#f8d7da";
+        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        const msgHtml = `
+        <div style="text-align: ${alignment}; margin-bottom: 10px;">
+        <span style="background-color: ${bgColor}; padding: 8px 12px; border-radius: 12px; display: inline-block; max-width: 70%; text-align: left;">
+        ${message}
+        </span>
+        <div style="font-size: 0.75em; color: gray; margin-top: 4px;">${time}</div>
+        </div>`;
+                
+        chatContainer.innerHTML += msgHtml;
+        chatContainer.scrollTop = chatContainer.scrollHeight; // Прокрутка вниз
+        }
+        });
+
+        // Запускаємо з'єднання
+        connection.start().catch(function (err) {
+        return console.error(err.toString());
+        });
+
+        // Відправка повідомлення при натисканні на кнопку
+        document.getElementById("sendButton").addEventListener("click", function (event) {
+        const messageInput = document.getElementById("messageInput");
+        const message = messageInput.value;
+            
+        if (message.trim() !== "") {
+        connection.invoke("SendMessage", receiverId, message).catch(function (err) {
+        return console.error(err.toString());
+        });
+        messageInput.value = ""; // Очищаємо поле
+        }
+        event.preventDefault();
+        });
+
+        // Відправка при натисканні Enter
+        document.getElementById("messageInput").addEventListener("keypress", function (e) {
+        if (e.key === 'Enter') {
+        document.getElementById("sendButton").click();
+        }
+        });
+
+        // Прокрутка чату в самий низ при першому завантаженні сторінки
+        window.onload = function() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+}

@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Запит надіслано!";
+}
+
+<div class="text-center py-5">
+    <img src="https://placehold.co/100x100/34A853/FFFFFF?text=\u2713" class="rounded-circle mb-3 border border-white border-2 shadow-sm" alt="Success" />
+
+    <h1 class="display-5 text-white fw-bold">@ViewData["Title"]</h1>
+
+    <p class="lead text-white text-opacity-90">Ваш запит на запис було успішно надіслано майстру.</p>
+    <p class="text-white text-opacity-75">Будь ласка, дочекайтеся підтвердження. Ви можете відстежувати статус вашого запису у розділі "Мої Записи".</p>
+
+    <div class="d-flex gap-2 justify-content-center mt-4">
+        <a asp-controller="Client" asp-action="MyBookings" class="btn btn-primary btn-lg shadow-sm">Перейти до "Мої Записи"</a>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-outline-light btn-lg shadow-sm">Повернутися до пошуку</a>
+    </div>
+</div>

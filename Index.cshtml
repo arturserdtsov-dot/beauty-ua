@@ -1,0 +1,225 @@
+﻿@model Dictionary<string, BeautyJobSite.Models.ShineBonus>
+@{
+    ViewData["Title"] = "Шайнбонуси ✨";
+    Layout = "_Layout";
+    bool canSpin = ViewBag.CanSpin ?? false;
+    bool hasJackpot = Model.Values.Any(b => b.JackpotUsed);
+}
+
+<div class="container mt-4">
+    <h1 class="text-white text-center display-5 fw-bold">✨ Шайнбонуси</h1>
+    <p class="text-white text-center opacity-75">
+        Крути колесо щодня — збирай бонуси та отримуй безкоштовні процедури!
+    </p>
+
+    @if (TempData["SpinResult"] != null)
+    {
+        <div class="alert alert-success text-center fw-bold py-2 my-4 mx-auto" style="font-size: 1.1rem; max-width: 500px;">
+            @TempData["SpinResult"]
+        </div>
+    }
+
+    <div class="text-center my-4">
+        <div id="wheel-container" style="width: 480px; height: 480px; margin: 0 auto; position: relative;">
+            <canvas id="fortune-wheel" width="960" height="960" style="width: 480px; height: 480px; border-radius: 50%; box-shadow: 0 4px 20px rgba(0,0,0,0.3);"></canvas>
+            <div style="position: absolute; top: 50%; right: -15px; transform: translateY(-50%);">
+                <svg width="30" height="30" viewBox="0 0 30 30">
+                    <polygon points="0,15 30,0 30,30" fill="#e91e63" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            @if (canSpin)
+            {
+                <button id="spinBtn" class="btn btn-pink btn-lg px-5 py-3 shadow">
+                    🎲 Крутити колесо!
+                </button>
+            }
+            else
+            {
+                <div class="alert alert-warning d-inline-block px-4 py-2">
+                    Ви вже крутили сьогодні 🌸
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (canSpin)
+    {
+        <form id="spinForm" asp-action="Spin" method="post" style="display:none;">
+            @Html.AntiForgeryToken()
+        </form>
+    }
+
+    <div class="row mt-5 g-4">
+        @{
+            var bonusDisplay = new Dictionary<string, string>
+            {
+                ["hair"] = "БлискБонуси 💇‍♀️",
+                ["nails"] = "ЛакБонуси 💅",
+                ["face"] = "СяйвоБонуси ✨",
+                ["makeup"] = "ГламБонуси 💄",
+                ["epilation"] = "ГладкоБонуси 🌿",
+                ["massage"] = "РелаксБонуси 🧘‍♀️"
+            };
+        }
+
+        @foreach (var kvp in bonusDisplay)
+        {
+            var category = kvp.Key;
+            var label = kvp.Value;
+            var bonus = Model.TryGetValue(category, out var b) ? b : new ShineBonus { Points = 0 };
+            int progress = Math.Min(bonus.Points, 100);
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-pink text-white text-center py-2">
+                        <strong>@label</strong>
+                    </div>
+                    <div class="card-body text-center d-flex flex-column align-items-center justify-content-center py-3">
+                        <div class="display-5 fw-bold text-pink mb-1">@bonus.Points</div>
+                        <small class="text-muted">/ 100</small>
+                        <div class="progress mt-2" style="height: 8px; width: 90%;">
+                            <div class="progress-bar bg-pink" style="width: @progress%;"></div>
+                        </div>
+                        @if (bonus.Points >= 100)
+                        {
+                            <small class="text-success mt-2">✅ Готово!</small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white text-center">
+                    <h5 class="mb-0">🎁 Безкоштовна процедура</h5>
+                </div>
+                <div class="card-body text-center py-3">
+                    @if (hasJackpot)
+                    {
+                        <p class="text-success fw-bold mb-0">✅ У вас є безкоштовна процедура! Замовте її при бронюванні.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">❌ Поки що немає безкоштовних процедур. Крутіть колесо!</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-pink {
+        background: #e91e63;
+        border: none;
+        color: white;
+        font-weight: 600;
+    }
+
+        .btn-pink:hover {
+            background: #d81b60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.4);
+        }
+
+    .bg-pink {
+        background-color: #e91e63 !important;
+    }
+
+    .text-pink {
+        color: #e91e63;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('fortune-wheel');
+            const ctx = canvas.getContext('2d');
+            const scale = 2;
+            const size = 480;
+            canvas.width = size * scale;
+            canvas.height = size * scale;
+            ctx.scale(scale, scale);
+
+            const center = size / 2;
+            const radius = center - 5;
+            const segments = [
+                { text: "Джекпот! 🎁", color: "#FFD700" },
+                { text: "Нічого 😢", color: "#E0E0E0" },
+                { text: "БлискБонуси 💇‍♀️", color: "#FFB6C1" },
+                { text: "ЛакБонуси 💅", color: "#E6E6FA" },
+                { text: "СяйвоБонуси ✨", color: "#D3F8E2" },
+                { text: "ГламБонуси 💄", color: "#FFE4B5" },
+                { text: "ГладкоБонуси 🌿", color: "#FFDAB9" },
+                { text: "РелаксБонуси 🧘‍♀️", color: "#ADD8E6" }
+            ];
+            const segAngle = 2 * Math.PI / segments.length;
+
+            function draw(rotation = 0) {
+                ctx.clearRect(0, 0, size, size);
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(rotation);
+
+                segments.forEach((s, i) => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.arc(0, 0, radius, i * segAngle - Math.PI / 2, (i + 1) * segAngle - Math.PI / 2);
+                    ctx.fillStyle = s.color;
+                    ctx.fill();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.rotate(i * segAngle + segAngle / 2 - Math.PI / 2);
+                    ctx.textAlign = "right";
+                    ctx.fillStyle = "#000";
+                    ctx.font = "bold 16px Arial";
+                    ctx.shadowColor = "rgba(255,255,255,0.8)";
+                    ctx.shadowBlur = 2;
+                    ctx.fillText(s.text, radius - 20, 5);
+                    ctx.restore();
+                });
+                ctx.restore();
+            }
+
+            draw();
+
+            const btn = document.getElementById('spinBtn');
+            const form = document.getElementById('spinForm');
+
+            if (btn && form) {
+                btn.onclick = () => {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Крутимо...';
+
+                    const randomSegment = Math.floor(Math.random() * segments.length);
+                    const finalRotation = - (randomSegment * segAngle + segAngle / 2) + 2 * Math.PI * (6 + Math.random() * 2);
+
+                    const start = performance.now();
+                    const duration = 4500;
+
+                    function animate(now) {
+                        const elapsed = now - start;
+                        const t = Math.min(elapsed / duration, 1);
+                        const ease = 1 - Math.pow(1 - t, 4);
+                        draw(finalRotation * ease);
+
+                        if (t < 1) requestAnimationFrame(animate);
+                        else form.submit();
+                    }
+
+                    requestAnimationFrame(animate);
+                };
+            }
+        });
+    </script>
+}

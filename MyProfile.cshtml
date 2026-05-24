@@ -1,0 +1,99 @@
+﻿@model dynamic
+@using BeautyJobSite.Models
+@{
+    ViewData["Title"] = "Мій профіль";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <h1 class="text-white"><i class="fas fa-user"></i> Мій профіль</h1>
+    <hr class="border-white" />
+
+    <div class="row d-flex align-items-stretch">
+        <div class="col-md-6 d-flex">
+            <div class="card border-0 shadow-sm flex-fill">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0">Основна інформація</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Повне ім'я:</dt>
+                        <dd class="col-sm-8">@Model.FullName</dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@Model.Email</dd>
+
+                        <dt class="col-sm-4">Телефон:</dt>
+                        <dd class="col-sm-8">@Model.PhoneNumber</dd>
+
+                        <dt class="col-sm-4">Роль:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Role == UserRole.Client)
+                            {
+                                <span class="badge bg-success">Клієнт</span>
+                            }
+                            else if (Model.Role == UserRole.Master)
+                            {
+                                <span class="badge bg-warning">Майстер</span>
+                            }
+                        </dd>
+                    </dl>
+                    <div class="mt-3">
+                        <a asp-action="EditProfile" class="btn btn-pink text-white">
+                            <i class="fas fa-edit"></i> Редагувати профіль
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 d-flex flex-column">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0">Статистика</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-8">Всього записів:</dt>
+                        <dd class="col-sm-4">@ViewBag.TotalBookings</dd>
+
+                        <dt class="col-sm-8">Завершених записів:</dt>
+                        <dd class="col-sm-4">@ViewBag.CompletedBookings</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0">✨ Шайнбонуси</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <p class="mb-3">Крути колесо щодня — збирай Шайнбонуси та отримуй безкоштовні процедури!</p>
+                    <a asp-controller="ShineBonus" asp-action="Index" class="btn btn-pink text-white">
+                        <i class="fas fa-dice me-2"></i>Випробуй удачу!
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div> <div class="mt-4">
+        <a asp-action="MyBookings" class="btn btn-outline-light text-white">
+            <i class="fas fa-calendar-check"></i> Мої записи
+        </a>
+    </div>
+</div>
+
+<style>
+    .bg-pink {
+        background-color: #e91e63 !important; 
+    }
+
+    .btn-pink {
+        background-color: #e91e63;
+        border-color: #e91e63;
+    }
+
+        .btn-pink:hover {
+            background-color: #ad1457;
+            border-color: #ad1457;
+        }
+</style>

@@ -1,0 +1,68 @@
+﻿@model BeautyJobSite.Models.MasterProfile
+@{
+    ViewData["Title"] = "Мій профіль";
+    bool isNewProfile = Model.Id == 0;
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Profile" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            @if (!isNewProfile)
+            {
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserId" />
+ }
+
+            <div class="mb-3">
+                <label class="form-label text-white">Ваше фото</label>
+                @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+                {
+                    <div class="mb-2">
+                        <img src="@Model.ProfileImageUrl" class="rounded-circle border border-white shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
+                    </div>
+                }
+                <input type="file" name="profileImageFile" class="form-control" accept="image/*" />
+                <div class="form-text text-white opacity-75">Підтримуються формати: .jpg, .jpeg, .png</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Bio" class="form-label text-white">Про себе (досвід, опис послуг)</label>
+                <textarea asp-for="Bio" class="form-control" rows="5" placeholder="Розкажіть про себе..."></textarea>
+                <span asp-validation-for="Bio" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="City" class="form-label text-white">Місто</label>
+                <input asp-for="City" class="form-control" placeholder="Наприклад: Київ" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label text-white">Адреса</label>
+                <input asp-for="Address" class="form-control" placeholder="Наприклад: вул. Хрещатик, 1" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                @(isNewProfile ? "Створити профіль" : "Зберегти зміни")
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

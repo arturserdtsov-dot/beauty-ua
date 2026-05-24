@@ -1,0 +1,98 @@
+﻿@model List<BeautyJobSite.Models.BattleAchievement>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Мої нагороди";
+    Layout = "_Layout";
+
+    string GetBonusName(string category)
+    {
+        return category switch
+        {
+            "hair" => "БлискБонусів 💇‍♀️",
+            "nails" => "ЛакБонусів 💅",
+            "face" => "СяйвоБонусів ✨",
+            "makeup" => "ГламБонусів 💄",
+            "epilation" => "ГладкоБонусів 🌿",
+            "massage" => "РелаксБонусів 🧘‍♀️",
+            _ => "Бонусів"
+        };
+    }
+}
+
+<div class="container mt-4">
+    <h1 class="text-white"><i class="fas fa-trophy me-2"></i>Мої нагороди</h1>
+    <hr class="border-white" />
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="text-white opacity-75">
+                <i class="fas fa-trophy fa-3x mb-3 text-muted"></i>
+                <p>Ви ще не брали участь у фотобатлах або ще не оголошено результати.</p>
+                <a asp-controller="Battle" asp-action="Index" class="btn btn-pink text-white">Переглянути активні батли</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="vstack gap-3">
+            @foreach (var ach in Model)
+            {
+                string categoryName = ach.Category switch
+                {
+                    "hair" => "ВОЛОССЯ",
+                    "nails" => "НІГТІ",
+                    "face" => "ОБЛИЧЧЯ",
+                    "makeup" => "МАКІЯЖ",
+                    "epilation" => "ЕПІЛЯЦІЯ",
+                    "massage" => "МАСАЖ",
+                    _ => ach.Category
+                };
+
+                string rewardText = ach.IsWinner
+                ? $"Отримано: 500 {GetBonusName(ach.Category)}"
+                : "Участь у конкурсі";
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="mb-1">📸 Фотобатл: <strong>@categoryName</strong></h5>
+                                <small class="text-muted d-block mb-2">
+                                    @ach.WeekStart.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture) –
+                                    @ach.WeekEnd.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
+                                </small>
+                                @if (ach.IsWinner)
+                                {
+                                    <span class="badge bg-success me-2">🏆 Переможець</span>
+                                }
+                                <div class="text-muted small mt-1">@rewardText</div>
+                            </div>
+                            @if (ach.IsWinner)
+                            {
+                                <div class="text-warning fs-4">🎁</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .bg-pink {
+        background-color: #e91e63 !important;
+    }
+
+    .btn-pink {
+        background-color: #e91e63;
+        border-color: #e91e63;
+        color: white;
+    }
+
+        .btn-pink:hover {
+            background-color: #ad1457;
+            border-color: #ad1457;
+        }
+</style>

@@ -1,0 +1,195 @@
+﻿@model BeautyJobSite.Models.Booking
+@using System.Globalization
+@{
+    ViewData["Title"] = "Запис до майстра";
+    var culture = new CultureInfo("uk-UA");
+}
+
+<style>
+    .time-slot {
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid #0d6efd;
+        color: #0d6efd;
+        background: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-weight: 500;
+        user-select: none;
+    }
+
+        .time-slot:hover {
+            background: #e9ecef;
+        }
+
+        /* Стиль обраного слоту */
+        .time-slot.selected {
+            background: #0d6efd;
+            color: white;
+            box-shadow: 0 4px 6px rgba(13, 110, 253, 0.3);
+        }
+
+    .slot-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: 10px;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <h2 class="text-white">@ViewData["Title"]</h2>
+        <p class="text-white opacity-75">Ви записуєтесь на послугу:</p>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                @if (Model?.MasterService != null)
+                {
+                    <h4 class="card-title text-primary">@Model.MasterService.Service.Name</h4>
+                    <h5>
+                        <strong>@Model.MasterService.Price.ToString("C", culture)</strong>
+                        <small class="text-muted">(@Model.MasterService.DurationMinutes хв.)</small>
+                    </h5>
+                    <hr>
+                    <div class="d-flex align-items-center">
+                        @if (!string.IsNullOrEmpty(Model.MasterService.MasterProfile.ProfileImageUrl))
+                        {
+                            <img src="@Model.MasterService.MasterProfile.ProfileImageUrl"
+                                 class="rounded-circle me-3" style="width: 50px; height: 50px; object-fit: cover;" alt="Фото">
+                        }
+                        <div>
+                            <h6 class="mb-0">@Model.MasterService.MasterProfile.User.FullName</h6>
+                            <small class="text-muted">@Model.MasterService.MasterProfile.City</small>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">Дані про послугу недоступні.</div>
+                }
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" id="bookingForm">
+            <input type="hidden" asp-for="MasterServiceId" />
+            <input type="hidden" asp-for="MasterProfileId" />
+
+            <input type="hidden" asp-for="AppointmentTime" id="FinalAppointmentTime" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label class="form-label fs-5 text-white">1. Оберіть дату:</label>
+                <input type="date" id="datePicker" class="form-control form-control-lg"
+                       min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fs-5 text-white">2. Оберіть вільний час:</label>
+
+                <div id="loadingSpinner" class="text-white" style="display:none;">
+                    <div class="spinner-border spinner-border-sm" role="status"></div> Завантаження розкладу...
+                </div>
+
+                <div id="slotsContainer" class="slot-container mt-2">
+                </div>
+
+                <p id="noSlotsMessage" class="text-warning mt-2" style="display:none;">
+                    На цей день немає вільних місць або робочий день закінчився.
+                </p>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100" disabled>
+                Підтвердити запис
+            </button>
+
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-link text-white w-100 mt-2">Скасувати</a>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const datePicker = document.getElementById("datePicker");
+        const slotsContainer = document.getElementById("slotsContainer");
+        const loadingSpinner = document.getElementById("loadingSpinner");
+        const noSlotsMessage = document.getElementById("noSlotsMessage");
+        const finalInput = document.getElementById("FinalAppointmentTime");
+        const submitBtn = document.getElementById("submitBtn");
+
+        const masterId = @(Model?.MasterProfileId ?? 0);
+        const serviceId = @(Model?.MasterServiceId ?? 0);
+
+        const apiUrl = '@Url.Action("GetTimeSlots", "Booking")';
+
+        if (masterId === 0 || serviceId === 0) {
+            console.error("Помилка: Не вдалося отримати ID майстра або послуги.");
+            noSlotsMessage.textContent = "Помилка даних. Спробуйте оновити сторінку.";
+            noSlotsMessage.style.display = "block";
+            return;
+        }
+
+        function loadSlots() {
+            const selectedDate = datePicker.value;
+            if (!selectedDate) return;
+
+            slotsContainer.innerHTML = "";
+            noSlotsMessage.style.display = "none";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Підтвердити запис";
+            loadingSpinner.style.display = "block";
+
+            const url = `${apiUrl}?masterId=${masterId}&serviceId=${serviceId}&date=${selectedDate}`;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Помилка мережі або серверу');
+                    }
+                    return response.json();
+                })
+                .then(slots => {
+                    loadingSpinner.style.display = "none";
+
+                    if (!slots || slots.length === 0) {
+                        noSlotsMessage.style.display = "block";
+                        return;
+                    }
+
+                    slots.forEach(time => {
+                        const btn = document.createElement("div");
+                        btn.className = "time-slot text-center";
+                        btn.textContent = time;
+
+                        btn.onclick = function() {
+                            document.querySelectorAll(".time-slot").forEach(el => el.classList.remove("selected"));
+                            btn.classList.add("selected");
+
+                            finalInput.value = `${selectedDate}T${time}`;
+
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = `Записатися на ${selectedDate} о ${time}`;
+                        };
+
+                        slotsContainer.appendChild(btn);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    loadingSpinner.style.display = "none";
+                    noSlotsMessage.textContent = "Не вдалося завантажити розклад.";
+                    noSlotsMessage.style.display = "block";
+                });
+        }
+
+        loadSlots();
+        datePicker.addEventListener("change", loadSlots);
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

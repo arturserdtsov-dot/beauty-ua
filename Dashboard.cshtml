@@ -1,0 +1,396 @@
+﻿@model BeautyJobSite.Models.ViewModels.MasterDashboardViewModel
+@{
+    ViewData["Title"] = "Мій Профіль";
+    var stats = ViewBag.MasterStats as dynamic;
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<h1 class="text-white"><i class="fas fa-user-tie me-2"></i>@ViewData["Title"]</h1>
+<hr class="border-white" />
+
+<div class="mt-3 mb-4">
+    <a asp-controller="Chat" asp-action="Index" class="btn btn-primary w-100 fw-bold shadow-sm" style="font-size: 1.1rem; padding: 12px;">
+        💬 Відкрити мої повідомлення
+    </a>
+</div>
+
+@if (Model.Profile == null)
+{
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Створіть свій профіль</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <p>Для початку роботи додайте базову інформацію про себе.</p>
+                    <form asp-action="Profile" asp-controller="Master" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label">Ваше фото</label>
+                            <input type="file" name="profileImageFile" class="form-control" accept="image/*" />
+                            <div class="form-text text-muted">Підтримуються формати: .jpg, .jpeg, .png</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Про себе</label>
+                            <textarea name="Bio" class="form-control" rows="3" placeholder="Розкажіть про свій досвід, стиль, переваги..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Місто</label>
+                            <input name="City" class="form-control" placeholder="Наприклад: Київ" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Адреса</label>
+                            <input name="Address" class="form-control" placeholder="Вулиця, будинок або назва салону" />
+                        </div>
+                        <button type="submit" class="btn btn-pink text-white">
+                            <i class="fas fa-save me-2"></i>Створити профіль
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-user me-2"></i>Мій Профіль</h5>
+                </div>
+                <div class="card-body bg-white text-center">
+                    @if (!string.IsNullOrEmpty(Model.Profile.ProfileImageUrl))
+                    {
+                        <img src="@Model.Profile.ProfileImageUrl" class="rounded-circle mb-3 border border-pink" style="width: 100px; height: 100px; object-fit: cover;" alt="Фото майстра" />
+                    }
+                    else
+                    {
+                        <div class="mb-3"><i class="fas fa-user-circle text-muted" style="font-size: 64px;"></i></div>
+                    }
+                    <p class="mb-1"><strong>Місто:</strong> @(Model.Profile.City ?? "Не вказано")</p>
+                    <p class="mb-1"><strong>Адреса:</strong> @(Model.Profile.Address ?? "Не вказано")</p>
+                    <p class="mb-3"><strong>Про себе:</strong><br /><small>@(Model.Profile.Bio ?? "Не заповнено")</small></p>
+                    <a asp-action="Profile" class="btn btn-pink text-white"><i class="fas fa-edit me-2"></i>Редагувати профіль</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Ваша статистика</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <div class="row text-center g-3">
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.TotalBookings ?? 0)</div><small class="text-muted">Усього записів</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.CompletedBookings ?? 0)</div><small class="text-muted">Завершено</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.ServiceCount ?? 0)</div><small class="text-muted">Послуги</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.WorkCount ?? 0)</div><small class="text-muted">Роботи</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.CertificateCount ?? 0)</div><small class="text-muted">Сертифікати</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.BattleParticipations ?? 0)</div><small class="text-muted">Батли</small></div></div>
+                        <div class="col-6"><div class="p-2"><div class="fw-bold text-pink fs-4">@(stats?.ReviewCount ?? 0)</div><small class="text-muted">Відгуки</small></div></div>
+                    </div>
+                    @if (stats != null && stats.ReviewCount > 0)
+                    {
+                        <div class="text-center mt-3 pt-2 border-top">
+                            <div class="text-warning fw-bold fs-5">★ @stats.AverageRating.ToString("0.0")</div>
+                            <small class="text-muted">Середній рейтинг</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Найближчі Записи</h5>
+                </div>
+                <div class="card-body bg-white">
+                    @if (Model.UpcomingBookings.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var b in Model.UpcomingBookings)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@b.AppointmentTime.ToString("dd.MM.yyyy 'о' HH:mm")</strong><br />
+                                        <small class="text-muted">Клієнт: @(b.Client?.FullName ?? "—"), Послуга: @(b.MasterService?.Service?.Name ?? "—")</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge @GetStatusBadgeClass(b.Status)">@GetStatusText(b.Status)</span><br />
+                                        
+                                        @if (b.ClientId != null)
+                                        {
+                                            <a href="@Url.Action("Dialog", "Chat", new { id = b.ClientId })" class="btn btn-sm btn-outline-primary mt-2">
+                                                💬 Написати
+                                            </a>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+
+                        <p class="text-muted">Немає запланованих записів.</p>
+                    }
+                    <a asp-action="Calendar" class="btn btn-outline-dark mt-3"><i class="fas fa-calendar-alt me-2"></i>Календар</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-cut me-2"></i>Мої Послуги</h5>
+                </div>
+                <div class="card-body bg-white">
+                    @if (Model.OfferedServices.Any())
+                    {
+                        <ul class="list-group list-group-flush mb-3">
+                            @foreach (var item in Model.OfferedServices)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@item.Service?.Name</span>
+                                    <span class="text-pink fw-bold">@item.Price.ToString("C", new System.Globalization.CultureInfo("uk-UA"))</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+
+                        <p class="text-muted mb-3">Ви ще не додали жодної послуги.</p>
+                    }
+                    <a asp-action="Services" class="btn btn-pink text-white"><i class="fas fa-list me-2"></i>Керувати послугами</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Profile?.Certificates != null && Model.Profile.Certificates.Any())
+    {
+        <div class="row g-4 mt-2">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-pink text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-award me-2"></i>Мої Сертифікати</h5>
+                        <a asp-action="AddCertificate" class="btn btn-light btn-sm text-pink fw-bold">+ Додати сертифікат</a>
+                    </div>
+                    <div class="card-body bg-white">
+                        <div class="row g-3">
+                            @foreach (var cert in Model.Profile.Certificates.OrderBy(c => c.DisplayOrder))
+                            {
+                                <div class="col-md-3 col-sm-4">
+                                    <div class="certificate-card position-relative h-100" data-bs-toggle="modal" data-bs-target="#certModal_@cert.Id" style="cursor: pointer;">
+                                        @if (!string.IsNullOrEmpty(cert.ImageUrl))
+                                        {
+                                            <img src="@cert.ImageUrl" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@cert.Title" />
+                                        }
+                                        <div class="card-body p-2 text-center">
+                                            <h6 class="card-title text-dark small fw-bold mb-1">@cert.Title</h6>
+                                            @if (!string.IsNullOrEmpty(cert.Issuer))
+                                            {
+                                                <p class="card-text text-muted small mb-0">@cert.Issuer</p>
+                                            }
+                                        </div>
+                                        <form asp-action="DeleteCertificate" method="post" class="position-absolute top-0 end-0 p-1" onsubmit="return confirm('Видалити цей сертифікат?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@cert.Id" />
+                                            <button type="submit" class="btn btn-sm btn-danger rounded-circle p-0" style="width: 24px; height: 24px; font-size: 12px;">×</button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(cert.ImageUrl))
+                                {
+                                    <div class="modal fade" id="certModal_@cert.Id" tabindex="-1"
+                                         data-bs-backdrop="false"
+                                         data-bs-keyboard="true"
+                                         aria-hidden="true"
+                                         style="z-index: 99999;">
+                                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                                            <div class="modal-content bg-white border-0 shadow-lg">
+                                                <div class="modal-header border-bottom">
+                                                    <h5 class="modal-title text-dark fw-bold">@cert.Title</h5>
+                                                    <button type="button" class="btn-close" onclick="bootstrap.Modal.getInstance(document.getElementById('certModal_@cert.Id'))?.hide()"></button>
+                                                </div>
+                                                <div class="modal-body text-center p-0 bg-white">
+                                                    <img src="@cert.ImageUrl" class="img-fluid" alt="@cert.Title" />
+                                                    @if (!string.IsNullOrEmpty(cert.Description))
+                                                    {
+                                                        <p class="text-muted p-3 mb-0">@cert.Description</p>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 mt-2">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-pink text-white">
+                        <h5 class="mb-0"><i class="fas fa-award me-2"></i>Мої Сертифікати</h5>
+                    </div>
+                    <div class="card-body bg-white text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-certificate text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                        </div>
+                        <h5 class="text-muted mb-2">Ще немає сертифікатів</h5>
+                        <p class="text-muted mb-4">Додайте ваші перші сертифікати, щоб клієнти бачили ваші досягнення</p>
+                        <a asp-action="AddCertificate" class="btn btn-pink text-white">
+                            <i class="fas fa-plus me-2"></i>Додати перший сертифікат
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-pink text-white">
+                    <h5 class="mb-0"><i class="fas fa-images me-2"></i>Мої Роботи</h5>
+                </div>
+                <div class="card-body bg-white">
+                    <form asp-action="UploadWork" asp-controller="Master" method="post" enctype="multipart/form-data" class="mb-4">
+                        @Html.AntiForgeryToken()
+                        <div class="row align-items-end g-2">
+                            <div class="col-md-4">
+                                <label class="form-label">Фото роботи</label>
+                                <input type="file" name="workImageFile" class="form-control" accept="image/*" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Опис</label>
+                                <input type="text" name="description" class="form-control" placeholder="Наприклад: Манікюр весна 2025" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Категорія</label>
+                                <select name="category" class="form-select" required>
+                                    <option value="hair">Волосся</option>
+                                    <option value="nails">Нігті</option>
+                                    <option value="face">Обличчя</option>
+                                    <option value="makeup">Макіяж</option>
+                                    <option value="epilation">Епіляція</option>
+                                    <option value="massage">Масаж</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-pink w-100">Додати</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @if (Model.MasterWorks.Any())
+                    {
+                        <div class="row g-2">
+                            @foreach (var work in Model.MasterWorks)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <div class="position-relative">
+                                        <img src="@work.ImageUrl" class="img-fluid rounded border" style="object-fit: cover; aspect-ratio: 1/1;" alt="Робота майстра" />
+                                        @if (!string.IsNullOrEmpty(work.Description))
+                                        {
+                                            <div class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white small p-1 text-center">@work.Description</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+
+                        <p class="text-muted">Ви ще не додали жодної роботи.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@functions {
+    string GetStatusBadgeClass(string status) => status switch
+    {
+        "Confirmed" => "bg-success",
+        "Pending" => "bg-warning text-dark",
+        "Cancelled" => "bg-danger",
+        "Completed" => "bg-info text-dark",
+        _ => "bg-secondary"
+    };
+    string GetStatusText(string status) => status switch
+    {
+        "Confirmed" => "Підтверджено",
+        "Pending" => "Очікує",
+        "Cancelled" => "Скасовано",
+        "Completed" => "Виконано",
+        _ => status
+    };
+}
+
+<style>
+    .bg-pink {
+        background-color: #e91e63 !important;
+    }
+
+    .btn-pink {
+        background-color: #e91e63;
+        border-color: #e91e63;
+        color: white;
+    }
+
+        .btn-pink:hover {
+            background-color: #ad1457;
+            border-color: #ad1457;
+        }
+
+    .text-pink {
+        color: #e91e63 !important;
+    }
+
+    .border-pink {
+        border-color: #e91e63 !important;
+    }
+
+    /* Стилі для карток сертифікатів */
+    .certificate-card {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        overflow: hidden;
+    }
+
+        .certificate-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-color: #e91e63;
+        }
+</style>

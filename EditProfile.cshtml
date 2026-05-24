@@ -1,0 +1,60 @@
+﻿@model BeautyJobSite.Models.EditProfileModel
+@{
+    ViewData["Title"] = "Редагувати профіль";
+    Layout = "_Layout";
+}
+
+<div class="container mt-4">
+    <h1 class="text-white">Редагувати профіль</h1>
+    <hr class="border-white" />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card bg-white shadow-sm">
+                <div class="card-body">
+                    <form asp-action="EditProfile" method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="+380..." />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-pink text-white">Зберегти</button>
+                        <a asp-action="MyProfile" class="btn btn-secondary ms-2">Скасувати</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-pink {
+        background-color: #e91e63;
+        border-color: #e91e63;
+    }
+
+        .btn-pink:hover {
+            background-color: #ad1457;
+        }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

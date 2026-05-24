@@ -1,0 +1,88 @@
+﻿@model BeautyJobSite.Models.MasterService
+@{
+    ViewData["Title"] = "Мої Послуги та Ціни";
+    var offeredServices = ViewBag.OfferedServices as List<MasterService>;
+    var allServicesList = ViewBag.AllServices as List<SelectListItem>;
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<p class="text-white">Тут ви керуєте своїм прайс-листом. Додайте послуги, які ви надаєте, та вкажіть ціни.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="row">
+    <div class="col-md-4">
+        <h4 class="text-white mt-3">Додати нову послугу</h4>
+        <form asp-action="AddService" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label text-white">Оберіть послугу</label>
+                <select asp-for="ServiceId" class="form-select" asp-items="allServicesList">
+                    <option value="">Оберіть зі списку...</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label text-white">Ціна (грн)</label>
+                <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="350" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DurationMinutes" class="form-label text-white">Тривалість (хвилин)</label>
+                <input asp-for="DurationMinutes" type="number" class="form-control" placeholder="60" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Додати до прайс-листа</button>
+        </form>
+    </div>
+
+    <div class="col-md-8">
+        <h4 class="text-white mt-3">Ваш поточний прайс-лист</h4>
+
+        @if (offeredServices == null || !offeredServices.Any())
+        {
+            <p class="text-white opacity-75">Ви ще не додали жодної послуги.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle bg-white bg-opacity-90 rounded shadow-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Категорія</th>
+                            <th>Послуга</th>
+                            <th>Ціна</th>
+                            <th>Тривалість</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in offeredServices)
+                        {
+                            <tr>
+                                <td>@item.Service.Category.Name</td>
+                                <td class="fw-bold">@item.Service.Name</td>
+                                <td class="text-primary">@item.Price.ToString("C0", new System.Globalization.CultureInfo("uk-UA"))</td>
+                                <td>@item.DurationMinutes хв.</td>
+                                <td>
+                                    <form asp-action="DeleteService" method="post" onsubmit="return confirm('Видалити цю послугу?');">
+                                        <input type="hidden" name="masterServiceId" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Видалити">&times;</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

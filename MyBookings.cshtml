@@ -1,0 +1,89 @@
+﻿@model IEnumerable<BeautyJobSite.Models.Booking>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Мої Записи";
+    var culture = new CultureInfo("uk-UA");
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<p class="text-white">Тут ви можете бачити історію ваших записів та їх статус.</p>
+
+@if (!Model.Any())
+{
+    <div class="text-center p-5 border rounded-3 bg-light">
+        <h4>У вас ще немає записів</h4>
+        <p>Схоже, ви ще не записувалися до майстрів.</p>
+        <a asp-controller="Catalog" asp-action="Index" class="btn btn-primary">Знайти послугу</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white bg-opacity-75 rounded shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Дата та час</th>
+                    <th>Майстер</th>
+                    <th>Послуга</th>
+                    <th>Ціна</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td><strong>@booking.AppointmentTime.ToString("dd.MM.yyyy 'о' HH:mm")</strong></td>
+                        <td>
+                            @if (booking.MasterProfile?.User != null)
+                            {
+                                @booking.MasterProfile.User.FullName
+                    
+                                <br>
+                                <small class="text-muted">@booking.MasterProfile.City, @booking.MasterProfile.Address</small>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Майстер не знайдений</span>
+                            }
+                        </td>
+                        <td>@(booking.MasterService?.Service?.Name ?? "Послуга не знайдена")</td>
+                        <td>
+                            @if (booking.MasterService != null)
+                            {
+                                @booking.MasterService.Price.ToString("C", culture)
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td>
+                            @Html.Raw(GetStatusBadge(booking.Status))
+
+                            @if (booking.Status == "Completed")
+                            {
+                                <a asp-action="LeaveReview" asp-route-bookingId="@booking.Id" class="btn btn-sm btn-outline-primary ms-2">✍️ Відгук</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+
+@functions {
+    string GetStatusBadge(string status)
+    {
+        return status switch
+        {
+            "Confirmed" => "<span class='badge bg-success'>Підтверджено</span>",
+            "Pending" => "<span class='badge bg-warning text-dark'>Очікує підтвердження</span>",
+            "Completed" => "<span class='badge bg-info text-dark'>Виконано</span>",
+            "Cancelled" => "<span class='badge bg-danger'>Скасовано</span>",
+            _ => "<span class='badge bg-secondary'>" + status + "</span>"
+        };
+    }
+}

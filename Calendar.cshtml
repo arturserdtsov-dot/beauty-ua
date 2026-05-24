@@ -1,0 +1,121 @@
+﻿@model IEnumerable<BeautyJobSite.Models.Booking>
+@{
+    ViewData["Title"] = "Мій Календар";
+    var activeBookings = Model.Where(b => b.Status == "Pending" || b.Status == "Confirmed").OrderBy(b => b.AppointmentTime);
+    var historyBookings = Model.Where(b => b.Status == "Completed" || b.Status == "Cancelled").OrderByDescending(b => b.AppointmentTime);
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<p class="text-white">Керуйте своїм розкладом тут.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<h4 class="mt-4 text-white">Активні Записи</h4>
+@if (activeBookings.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle shadow-sm bg-white bg-opacity-75 rounded">
+            <thead class="table-primary">
+                <tr>
+                    <th>Час</th>
+                    <th>Клієнт</th>
+                    <th>Послуга</th>
+                    <th>Статус</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in activeBookings)
+                {
+                    <tr>
+                        <td><strong>@booking.AppointmentTime.ToString("dd.MM HH:mm")</strong></td>
+                        <td>@(booking.Client?.FullName ?? "Гість")</td>
+                        <td>@booking.MasterService?.Service?.Name</td>
+                        <td>@Html.Raw(GetStatusBadge(booking.Status))</td>
+                        <td>
+                            @if (booking.Status == "Pending")
+                            {
+                                <form asp-action="ConfirmBooking" method="post" style="display:inline;">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="btn btn-sm btn-success">✅ Підтвердити</button>
+                                </form>
+                                <form asp-action="CancelBooking" method="post" style="display:inline;" onsubmit="return confirm('Скасувати?');">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="btn btn-sm btn-outline-danger">❌</button>
+                                </form>
+                            }
+                            else if (booking.Status == "Confirmed")
+                            {
+                                <form asp-action="CompleteBooking" method="post" style="display:inline;">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="btn btn-sm btn-primary">🏁 Завершити</button>
+                                </form>
+                                <form asp-action="CancelBooking" method="post" style="display:inline;" onsubmit="return confirm('Скасувати?');">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="btn btn-sm btn-outline-secondary">Скасувати</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-white opacity-75">Немає активних записів.</p>
+}
+
+<h4 class="mt-5 text-white">Історія (Архів)</h4>
+@if (historyBookings.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-striped bg-white bg-opacity-75 rounded">
+            <thead>
+                <tr>
+                    <th>Час</th>
+                    <th>Клієнт</th>
+                    <th>Послуга</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in historyBookings)
+                {
+                    <tr>
+                        <td>@booking.AppointmentTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@(booking.Client?.FullName ?? "Гість")</td>
+                        <td>@booking.MasterService?.Service?.Name</td>
+                        <td>@Html.Raw(GetStatusBadge(booking.Status))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-white opacity-75">Історія порожня.</p>
+}
+
+@functions {
+    string GetStatusBadge(string status)
+    {
+        return status switch
+        {
+            "Pending" => "<span class='badge bg-warning text-dark'>Очікує</span>",
+            "Confirmed" => "<span class='badge bg-success'>Підтверджено</span>",
+            "Completed" => "<span class='badge bg-info text-dark'>Виконано</span>",
+            "Cancelled" => "<span class='badge bg-danger'>Скасовано</span>",
+            _ => "<span class='badge bg-secondary'>" + status + "</span>"
+        };
+    }
+}
